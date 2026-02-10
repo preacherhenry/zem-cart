@@ -5,7 +5,12 @@ dotenv.config();
 
 if (!admin.apps.length) {
     try {
-        const serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_KEY || '{}');
+        let serviceAccount;
+        if (process.env.FIREBASE_SERVICE_ACCOUNT) {
+            serviceAccount = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT);
+        } else {
+            serviceAccount = require('../serviceAccountKey.json');
+        }
 
         admin.initializeApp({
             credential: admin.credential.cert(serviceAccount),
@@ -14,7 +19,6 @@ if (!admin.apps.length) {
         console.log('Firebase Admin Initialized');
     } catch (error) {
         console.error('Firebase Admin Initialization Error:', error.message);
-        // Fallback or exit if critical
     }
 }
 
