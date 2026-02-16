@@ -11,8 +11,12 @@ import LoginScreen from '../screens/LoginScreen';
 import RegisterScreen from '../screens/RegisterScreen';
 import HomeScreen from '../screens/HomeScreen';
 import CartScreen from '../screens/CartScreen';
+import CheckoutScreen from '../screens/CheckoutScreen';
+import OrderHistoryScreen from '../screens/OrderHistoryScreen';
+import OrderDetailsScreen from '../screens/OrderDetailsScreen';
 
 import ProductDetailsScreen from '../screens/ProductDetailsScreen';
+import ProfileScreen from '../screens/ProfileScreen';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
@@ -57,7 +61,12 @@ const AppNavigator = () => {
         <NavigationContainer>
             <Stack.Navigator screenOptions={{ headerShown: false }}>
                 {user ? (
-                    <Stack.Screen name="Main" component={MainNavigator} />
+                    <Stack.Group>
+                        <Stack.Screen name="Main" component={MainNavigator} />
+                        <Stack.Screen name="Checkout" component={CheckoutScreen} />
+                        <Stack.Screen name="OrderHistory" component={OrderHistoryScreen} />
+                        <Stack.Screen name="OrderDetails" component={OrderDetailsScreen} />
+                    </Stack.Group>
                 ) : (
                     <>
                         <Stack.Screen name="Login" component={LoginScreen} />

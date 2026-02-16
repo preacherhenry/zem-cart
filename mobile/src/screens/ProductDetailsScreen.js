@@ -7,8 +7,10 @@ const ProductDetailsScreen = ({ route, navigation }) => {
     const { product } = route.params;
     const { addToCart } = useCart();
 
+    const [quantity, setQuantity] = React.useState(1);
+
     const handleAddToCart = () => {
-        addToCart(product);
+        addToCart({ ...product, quantity });
         alert('Added to Cart!');
     };
 
@@ -21,12 +23,24 @@ const ProductDetailsScreen = ({ route, navigation }) => {
                 />
                 <View style={styles.content}>
                     <Text style={styles.name}>{product.name}</Text>
-                    <Text style={styles.price}>${product.price}</Text>
+                    <Text style={styles.price}>K{product.price}</Text>
                     <Text style={styles.description}>{product.description || 'No description available.'}</Text>
                 </View>
             </ScrollView>
 
             <View style={styles.footer}>
+                <View style={styles.quantityContainer}>
+                    <Text style={styles.quantityLabel}>Quantity</Text>
+                    <View style={styles.quantityControls}>
+                        <TouchableOpacity onPress={() => setQuantity(Math.max(1, quantity - 1))} style={styles.quantityButton}>
+                            <Text style={styles.quantityButtonText}>-</Text>
+                        </TouchableOpacity>
+                        <Text style={styles.quantityText}>{quantity}</Text>
+                        <TouchableOpacity onPress={() => setQuantity(quantity + 1)} style={styles.quantityButton}>
+                            <Text style={styles.quantityButtonText}>+</Text>
+                        </TouchableOpacity>
+                    </View>
+                </View>
                 <TouchableOpacity style={styles.button} onPress={handleAddToCart}>
                     <Text style={styles.buttonText}>Add to Cart</Text>
                 </TouchableOpacity>
@@ -69,6 +83,37 @@ const styles = StyleSheet.create({
         padding: SIZES.medium,
         borderTopWidth: 1,
         borderTopColor: COLORS.gray,
+    },
+    quantityContainer: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: SIZES.medium,
+    },
+    quantityLabel: {
+        fontSize: SIZES.medium,
+        fontWeight: 'bold',
+    },
+    quantityControls: {
+        flexDirection: 'row',
+        alignItems: 'center',
+    },
+    quantityButton: {
+        width: 30,
+        height: 30,
+        backgroundColor: COLORS.gray,
+        justifyContent: 'center',
+        alignItems: 'center',
+        borderRadius: SIZES.small,
+    },
+    quantityButtonText: {
+        fontSize: SIZES.large,
+        fontWeight: 'bold',
+    },
+    quantityText: {
+        marginHorizontal: SIZES.medium,
+        fontSize: SIZES.medium,
+        fontWeight: 'bold',
     },
     button: {
         backgroundColor: COLORS.primary,

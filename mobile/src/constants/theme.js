@@ -7,6 +7,7 @@ export const COLORS = {
     black: '#000000',
     gray: '#F5F5F5',
     darkGray: '#333333',
+    lightGray: '#D3D3D3',
     error: '#FF0000',
 };
 

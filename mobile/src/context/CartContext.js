@@ -1,9 +1,42 @@
-import React, { createContext, useState, useContext } from 'react';
+import React, { createContext, useState, useContext, useEffect } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const CartContext = createContext();
 
 export const CartProvider = ({ children }) => {
     const [cartItems, setCartItems] = useState([]);
+    const [loading, setLoading] = useState(true);
+
+    useEffect(() => {
+        loadCart();
+    }, []);
+
+    useEffect(() => {
+        if (!loading) {
+            saveCart(cartItems);
+        }
+    }, [cartItems, loading]);
+
+    const loadCart = async () => {
+        try {
+            const storedCart = await AsyncStorage.getItem('@cart_items');
+            if (storedCart) {
+                setCartItems(JSON.parse(storedCart));
+            }
+        } catch (error) {
+            console.error('Failed to load cart:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const saveCart = async (items) => {
+        try {
+            await AsyncStorage.setItem('@cart_items', JSON.stringify(items));
+        } catch (error) {
+            console.error('Failed to save cart:', error);
+        }
+    };
 
     const addToCart = (product) => {
         setCartItems(prevItems => {
@@ -39,7 +72,7 @@ export const CartProvider = ({ children }) => {
     };
 
     return (
-        <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, updateQuantity, clearCart, getTotal }}>
+        <CartContext.Provider value={{ cartItems, addToCart, removeFromCart, updateQuantity, clearCart, getTotal, loading }}>
             {children}
         </CartContext.Provider>
     );

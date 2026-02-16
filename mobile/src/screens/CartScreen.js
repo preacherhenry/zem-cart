@@ -1,11 +1,53 @@
 import React from 'react';
-import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image } from 'react-native';
+import { View, Text, StyleSheet, FlatList, TouchableOpacity, Image, Alert } from 'react-native';
 import { useCart } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext';
 import { COLORS, SIZES } from '../constants/theme';
 import { Ionicons } from '@expo/vector-icons';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { db } from '../../firebaseConfig';
+
 
 const CartScreen = () => {
-    const { cartItems, removeFromCart, updateQuantity, getTotal } = useCart();
+    const { cartItems, removeFromCart, updateQuantity, getTotal, clearCart } = useCart();
+    const { user } = useAuth();
+
+    const handleCheckout = async () => {
+        if (!user) {
+            Alert.alert('Error', 'Please login to place an order');
+            return;
+        }
+
+        if (cartItems.length === 0) {
+            Alert.alert('Error', 'Your cart is empty');
+            return;
+        }
+
+        try {
+            const orderData = {
+                userId: user.uid,
+                userEmail: user.email,
+                items: cartItems.map(item => ({
+                    productId: item.id,
+                    name: item.name,
+                    price: item.price,
+                    quantity: item.quantity,
+                    imageUrl: item.imageUrl || ''
+                })),
+                totalAmount: getTotal(),
+                status: 'pending',
+                createdAt: serverTimestamp(),
+                updatedAt: serverTimestamp()
+            };
+
+            await addDoc(collection(db, 'orders'), orderData);
+            clearCart();
+            Alert.alert('Success', 'Order placed successfully!');
+        } catch (error) {
+            console.error('Error placing order:', error);
+            Alert.alert('Error', 'Failed to place order. Please try again.');
+        }
+    };
 
     const renderItem = ({ item }) => (
         <View style={styles.itemContainer}>
@@ -15,7 +57,7 @@ const CartScreen = () => {
             />
             <View style={styles.details}>
                 <Text style={styles.name} numberOfLines={1}>{item.name}</Text>
-                <Text style={styles.price}>${item.price}</Text>
+                <Text style={styles.price}>K{item.price}</Text>
                 <View style={styles.quantityContainer}>
                     <TouchableOpacity onPress={() => updateQuantity(item.id, item.quantity - 1)}>
                         <Ionicons name="remove-circle-outline" size={24} color={COLORS.primary} />
@@ -50,10 +92,10 @@ const CartScreen = () => {
                 <View style={styles.footer}>
                     <View style={styles.totalContainer}>
                         <Text style={styles.totalText}>Total:</Text>
-                        <Text style={styles.totalAmount}>${getTotal().toFixed(2)}</Text>
+                        <Text style={styles.totalAmount}>K{getTotal().toFixed(2)}</Text>
                     </View>
-                    <TouchableOpacity style={styles.checkoutButton} onPress={() => alert('Checkout Logic to be implemented')}>
-                        <Text style={styles.checkoutText}>Checkout</Text>
+                    <TouchableOpacity style={styles.checkoutButton} onPress={handleCheckout}>
+                        <Text style={styles.checkoutText}>Place Order</Text>
                     </TouchableOpacity>
                 </View>
             )}

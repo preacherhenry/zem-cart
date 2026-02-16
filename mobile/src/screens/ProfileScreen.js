@@ -5,7 +5,7 @@ import { auth } from '../../firebaseConfig';
 import { useAuth } from '../context/AuthContext';
 import { COLORS, SIZES } from '../constants/theme';
 
-const ProfileScreen = () => {
+const ProfileScreen = ({ navigation }) => {
     const { user } = useAuth();
 
     const handleLogout = async () => {
@@ -25,16 +25,18 @@ const ProfileScreen = () => {
                 <Text style={styles.email}>{user?.email}</Text>
             </View>
 
-            <TouchableOpacity style={styles.menuItem} onPress={() => alert('Order History')}>
-                <Text style={styles.menuText}>Order History</Text>
+            <TouchableOpacity style={styles.menuItem} onPress={() => navigation.navigate('OrderHistory')}>
+                <Text style={styles.menuItemText}>My Orders</Text>
             </TouchableOpacity>
-
-            <TouchableOpacity style={styles.menuItem} onPress={() => alert('Settings')}>
-                <Text style={styles.menuText}>Settings</Text>
+            <TouchableOpacity style={styles.menuItem}>
+                <Text style={styles.menuItemText}>Manage Addresses</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.menuItem}>
+                <Text style={styles.menuItemText}>Settings</Text>
             </TouchableOpacity>
 
             <TouchableOpacity style={[styles.menuItem, styles.logoutButton]} onPress={handleLogout}>
-                <Text style={[styles.menuText, styles.logoutText]}>Logout</Text>
+                <Text style={[styles.menuItemText, styles.logoutText]}>Logout</Text>
             </TouchableOpacity>
         </View>
     );
@@ -74,7 +76,7 @@ const styles = StyleSheet.create({
         borderBottomWidth: 1,
         borderBottomColor: COLORS.gray,
     },
-    menuText: {
+    menuItemText: {
         fontSize: SIZES.medium,
         color: COLORS.black,
     },

@@ -1,11 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { productService } from '../services/productService';
+import { categoryService, type Category } from '../services/categoryService';
 import type { Product } from '../services/productService';
 
 const AddProduct: React.FC = () => {
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
+    const [sections, setSections] = useState<Category[]>([]);
     const [formData, setFormData] = useState<Omit<Product, 'id'>>({
         name: '',
         price: 0,
@@ -15,6 +17,18 @@ const AddProduct: React.FC = () => {
         stock: 0,
         featured: false
     });
+
+    useEffect(() => {
+        const fetchSections = async () => {
+            try {
+                const data = await categoryService.getActive();
+                setSections(data);
+            } catch (error) {
+                console.error("Error fetching sections:", error);
+            }
+        };
+        fetchSections();
+    }, []);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
         const { name, value, type } = e.target;
@@ -34,30 +48,30 @@ const AddProduct: React.FC = () => {
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
-        console.log("Submitting form...");
+
+        if (!formData.category) {
+            alert('Please select a section');
+            return;
+        }
+
         setLoading(true);
         try {
-            console.log("Calling productService.create...");
-            const result = await productService.create(formData);
-            console.log("Product created successfully:", result); // If this logs, addDoc resolved.
-
-            console.log("Navigating to /products...");
+            await productService.create(formData);
             navigate('/products');
         } catch (error) {
             console.error("Error adding product: ", error);
             alert('Failed to add product: ' + (error instanceof Error ? error.message : String(error)));
         } finally {
-            console.log("Finally block reached.");
             setLoading(false);
         }
     };
 
     return (
         <div className="max-w-2xl mx-auto bg-white p-8 rounded shadow">
-            <h2 className="text-2xl font-bold mb-6">Add New Product</h2>
+            <h2 className="text-2xl font-bold mb-6 text-indigo-700">Add New Product</h2>
             <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
-                    <label className="block text-sm font-medium text-gray-700">Name</label>
+                    <label className="block text-sm font-medium text-gray-700">Product Name</label>
                     <input
                         type="text"
                         name="name"
@@ -65,12 +79,13 @@ const AddProduct: React.FC = () => {
                         className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
                         value={formData.name}
                         onChange={handleChange}
+                        placeholder="Enter product name"
                     />
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
                     <div>
-                        <label className="block text-sm font-medium text-gray-700">Price</label>
+                        <label className="block text-sm font-medium text-gray-700">Price (K)</label>
                         <input
                             type="number"
                             name="price"
@@ -83,7 +98,7 @@ const AddProduct: React.FC = () => {
                         />
                     </div>
                     <div>
-                        <label className="block text-sm font-medium text-gray-700">Stock</label>
+                        <label className="block text-sm font-medium text-gray-700">Stock Quantity</label>
                         <input
                             type="number"
                             name="stock"
@@ -97,15 +112,19 @@ const AddProduct: React.FC = () => {
                 </div>
 
                 <div>
-                    <label className="block text-sm font-medium text-gray-700">Category</label>
-                    <input
-                        type="text"
+                    <label className="block text-sm font-medium text-gray-700">Section <span className="text-red-500">*</span></label>
+                    <select
                         name="category"
                         required
                         className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
                         value={formData.category}
                         onChange={handleChange}
-                    />
+                    >
+                        <option value="">Select a section</option>
+                        {sections.map(sec => (
+                            <option key={sec.id} value={sec.name}>{sec.name}</option>
+                        ))}
+                    </select>
                 </div>
 
                 <div>
@@ -128,6 +147,7 @@ const AddProduct: React.FC = () => {
                         className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
                         value={formData.description}
                         onChange={handleChange}
+                        placeholder="Describe your product..."
                     />
                 </div>
 

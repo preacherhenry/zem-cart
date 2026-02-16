@@ -1,9 +1,8 @@
-import { initializeApp } from "firebase/app";
+import { initializeApp, getApps, getApp } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
-import { getAuth } from "firebase/auth";
+import { initializeAuth, getReactNativePersistence, getAuth } from "firebase/auth";
 import { getStorage } from "firebase/storage";
-// import { getReactNativePersistence } from 'firebase/auth/react-native';
-// import AsyncStorage from '@react-native-async-storage/async-storage';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const firebaseConfig = {
     apiKey: "AIzaSyBzDK30GJtvpjmnpXsg8rmyvsTpg4KQtOs",
@@ -16,12 +15,20 @@ const firebaseConfig = {
 };
 
 // Initialize Firebase
-const app = initializeApp(firebaseConfig);
+let app;
+let auth;
 
-// Initialize Auth with persistence (handled slightly differently in React Native if needed)
-// const auth = initializeAuth(app, {
-//   persistence: getReactNativePersistence(AsyncStorage)
-// });
-export const auth = getAuth(app);
+if (getApps().length === 0) {
+    app = initializeApp(firebaseConfig);
+    auth = initializeAuth(app, {
+        persistence: getReactNativePersistence(AsyncStorage)
+    });
+} else {
+    app = getApp();
+    auth = getAuth(app);
+}
+
+
+export { auth };
 export const db = getFirestore(app);
 export const storage = getStorage(app);

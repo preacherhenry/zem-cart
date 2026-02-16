@@ -3,6 +3,10 @@ import Layout from './components/Layout';
 import Dashboard from './pages/Dashboard';
 import Products from './pages/Products';
 import AddProduct from './pages/AddProduct';
+import EditProduct from './pages/EditProduct';
+import Sections from './pages/Sections';
+import Orders from './pages/Orders';
+import OrderDetails from './pages/OrderDetails';
 
 function App() {
   return (
@@ -12,7 +16,10 @@ function App() {
           <Route index element={<Dashboard />} />
           <Route path="products" element={<Products />} />
           <Route path="products/new" element={<AddProduct />} />
-          <Route path="orders" element={<div>Orders Page (To Be Implemented)</div>} />
+          <Route path="products/edit/:id" element={<EditProduct />} />
+          <Route path="sections" element={<Sections />} />
+          <Route path="orders" element={<Orders />} />
+          <Route path="orders/:id" element={<OrderDetails />} />
         </Route>
       </Routes>
     </BrowserRouter>
