@@ -7,7 +7,7 @@ const Products: React.FC = () => {
     const [products, setProducts] = useState<Product[]>([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
-    const [selectedCategory, setSelectedCategory] = useState('all');
+    const [selectedSection, setSelectedSection] = useState('all');
     const [stockFilter, setStockFilter] = useState('all');
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
@@ -61,15 +61,15 @@ const Products: React.FC = () => {
         }
     };
 
-    const categories = ['all', ...new Set(products.map(p => p.category))];
+    const sections = ['all', ...new Set(products.map(p => p.category))];
 
     const filteredProducts = products.filter(product => {
         const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase());
-        const matchesCategory = selectedCategory === 'all' || product.category === selectedCategory;
+        const matchesSection = selectedSection === 'all' || product.category === selectedSection;
         const matchesStock = stockFilter === 'all' ||
             (stockFilter === 'low' && product.stock > 0 && product.stock <= 5) ||
             (stockFilter === 'out' && product.stock === 0);
-        return matchesSearch && matchesCategory && matchesStock;
+        return matchesSearch && matchesSection && matchesStock;
     });
 
     const getStockBadge = (stock: number) => {
@@ -113,11 +113,11 @@ const Products: React.FC = () => {
                 />
                 <select
                     className="border p-2 rounded w-full"
-                    value={selectedCategory}
-                    onChange={(e) => setSelectedCategory(e.target.value)}
+                    value={selectedSection}
+                    onChange={(e) => setSelectedSection(e.target.value)}
                 >
-                    {categories.map(cat => (
-                        <option key={cat} value={cat}>{cat === 'all' ? 'All Categories' : cat}</option>
+                    {sections.map(sec => (
+                        <option key={sec} value={sec}>{sec === 'all' ? 'All Sections' : sec}</option>
                     ))}
                 </select>
                 <select
@@ -145,7 +145,7 @@ const Products: React.FC = () => {
                             </th>
                             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
                             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Price</th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden md:table-cell">Category</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden md:table-cell">Section</th>
                             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Stock</th>
                             <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                         </tr>

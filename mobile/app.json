@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "mobile",
-    "slug": "mobile",
+    "name": "Zam Cart",
+    "slug": "zam-cart",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -28,9 +28,9 @@
     },
     "extra": {
       "eas": {
-        "projectId": "e00e032d-bf68-4f9f-b329-760c51092c08"
+        "projectId": "9a688190-abff-4e62-959c-5f6d0022a04b"
       }
     },
-    "owner": "tiye"
+    "owner": "zam-cart"
   }
 }

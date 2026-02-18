@@ -1,13 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { productService } from '../services/productService';
-import { categoryService, type Category } from '../services/categoryService';
+import { categoryService, type Section } from '../services/categoryService';
 import type { Product } from '../services/productService';
 
 const AddProduct: React.FC = () => {
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
-    const [sections, setSections] = useState<Category[]>([]);
+    const [sections, setSections] = useState<Section[]>([]);
     const [formData, setFormData] = useState<Omit<Product, 'id'>>({
         name: '',
         price: 0,

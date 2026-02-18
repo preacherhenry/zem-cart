@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { categoryService, type Category } from '../services/categoryService';
+import { categoryService, type Section } from '../services/categoryService';
 
 const Sections: React.FC = () => {
-    const [sections, setSections] = useState<Category[]>([]);
+    const [sections, setSections] = useState<Section[]>([]);
     const [loading, setLoading] = useState(true);
     const [isEditing, setIsEditing] = useState(false);
     const [editId, setEditId] = useState<string | null>(null);
@@ -59,7 +59,7 @@ const Sections: React.FC = () => {
         }
     };
 
-    const handleEdit = (section: Category) => {
+    const handleEdit = (section: Section) => {
         setIsEditing(true);
         setEditId(section.id!);
         setFormData({
@@ -198,8 +198,8 @@ const Sections: React.FC = () => {
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap">
                                         <span className={`px-3 py-1 inline-flex text-xs leading-5 font-semibold rounded-full ${section.status === 'active'
-                                                ? 'bg-green-100 text-green-800'
-                                                : 'bg-red-100 text-red-800'
+                                            ? 'bg-green-100 text-green-800'
+                                            : 'bg-red-100 text-red-800'
                                             }`}>
                                             {section.status?.toUpperCase() || 'ACTIVE'}
                                         </span>

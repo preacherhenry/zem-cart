@@ -6,10 +6,10 @@ import { COLORS, SIZES } from '../constants/theme';
 
 const HomeScreen = ({ navigation }) => {
     const [searchQuery, setSearchQuery] = useState('');
-    const [selectedCategory, setSelectedCategory] = useState('All');
+    const [selectedSection, setSelectedSection] = useState('All');
     const [products, setProducts] = useState([]);
     const [filteredProducts, setFilteredProducts] = useState([]);
-    const [categories, setCategories] = useState(['All']);
+    const [sections, setSections] = useState(['All']);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
@@ -18,14 +18,14 @@ const HomeScreen = ({ navigation }) => {
 
     useEffect(() => {
         filterProducts();
-    }, [searchQuery, selectedCategory, products]);
+    }, [searchQuery, selectedSection, products]);
 
     const loadData = async () => {
         setLoading(true);
         try {
             await Promise.all([
                 fetchProducts(),
-                fetchCategories()
+                fetchSections()
             ]);
         } catch (error) {
             console.error("Error loading home data: ", error);
@@ -35,14 +35,14 @@ const HomeScreen = ({ navigation }) => {
         }
     };
 
-    const fetchCategories = async () => {
+    const fetchSections = async () => {
         try {
             const q = query(collection(db, 'categories'), where('status', '==', 'active'));
             const querySnapshot = await getDocs(q);
             const sectionsData = querySnapshot.docs.map(doc => doc.data().name);
-            setCategories(['All', ...sectionsData]);
+            setSections(['All', ...sectionsData]);
         } catch (error) {
-            console.error("Error fetching categories: ", error);
+            console.error("Error fetching sections: ", error);
         }
     };
 
@@ -64,8 +64,8 @@ const HomeScreen = ({ navigation }) => {
     const filterProducts = () => {
         let result = products;
 
-        if (selectedCategory !== 'All') {
-            result = result.filter(product => product.category === selectedCategory);
+        if (selectedSection !== 'All') {
+            result = result.filter(product => product.category === selectedSection);
         }
 
         if (searchQuery) {
@@ -90,7 +90,7 @@ const HomeScreen = ({ navigation }) => {
             </View>
             <FlatList
                 horizontal
-                data={categories}
+                data={sections}
                 showsHorizontalScrollIndicator={false}
                 keyExtractor={item => item}
                 contentContainerStyle={styles.categoryList}
@@ -98,13 +98,13 @@ const HomeScreen = ({ navigation }) => {
                     <TouchableOpacity
                         style={[
                             styles.categoryChip,
-                            selectedCategory === item && styles.selectedCategoryChip
+                            selectedSection === item && styles.selectedCategoryChip
                         ]}
-                        onPress={() => setSelectedCategory(item)}
+                        onPress={() => setSelectedSection(item)}
                     >
                         <Text style={[
                             styles.categoryText,
-                            selectedCategory === item && styles.selectedCategoryText
+                            selectedSection === item && styles.selectedCategoryText
                         ]}>{item}</Text>
                     </TouchableOpacity>
                 )}

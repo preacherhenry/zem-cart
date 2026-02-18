@@ -4,7 +4,7 @@ import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, getDoc, query, 
 const CATEGORY_COLLECTION = 'categories';
 const PRODUCT_COLLECTION = 'products';
 
-export interface Category {
+export interface Section {
     id?: string;
     name: string;
     description: string;
@@ -15,22 +15,22 @@ export interface Category {
 }
 
 export const categoryService = {
-    getAll: async (): Promise<Category[]> => {
+    getAll: async (): Promise<Section[]> => {
         const snapshot = await getDocs(collection(db, CATEGORY_COLLECTION));
-        return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Category));
+        return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Section));
     },
 
-    getActive: async (): Promise<Category[]> => {
+    getActive: async (): Promise<Section[]> => {
         const q = query(collection(db, CATEGORY_COLLECTION), where('status', '==', 'active'));
         const snapshot = await getDocs(q);
-        return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Category));
+        return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Section));
     },
 
-    getById: async (id: string): Promise<Category | null> => {
+    getById: async (id: string): Promise<Section | null> => {
         const docRef = doc(db, CATEGORY_COLLECTION, id);
         const docSnap = await getDoc(docRef);
         if (docSnap.exists()) {
-            return { id: docSnap.id, ...docSnap.data() } as Category;
+            return { id: docSnap.id, ...docSnap.data() } as Section;
         }
         return null;
     },
@@ -49,13 +49,13 @@ export const categoryService = {
         return !snapshot.empty;
     },
 
-    create: async (category: Omit<Category, 'id'>) => {
-        return await addDoc(collection(db, CATEGORY_COLLECTION), category);
+    create: async (section: Omit<Section, 'id'>) => {
+        return await addDoc(collection(db, CATEGORY_COLLECTION), section);
     },
 
-    update: async (id: string, category: Partial<Category>) => {
+    update: async (id: string, section: Partial<Section>) => {
         const docRef = doc(db, CATEGORY_COLLECTION, id);
-        return await updateDoc(docRef, category);
+        return await updateDoc(docRef, section);
     },
 
     delete: async (id: string) => {
