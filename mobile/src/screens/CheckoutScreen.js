@@ -3,9 +3,8 @@ import { View, Text, StyleSheet, TextInput, TouchableOpacity, ScrollView, Alert,
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { COLORS, SIZES } from '../constants/theme';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import { db } from '../../firebaseConfig';
 import { Picker } from '@react-native-picker/picker';
+import { API_BASE_URL } from '../constants/config';
 
 const CheckoutScreen = ({ navigation }) => {
     const { cartItems, getTotal, clearCart } = useCart();
@@ -28,37 +27,42 @@ const CheckoutScreen = ({ navigation }) => {
         setLoading(true);
 
         try {
-            // Save address for future use (optional enhancement: check if exists first)
+            // Save address
             await saveAddress(address);
 
             const orderData = {
-                userId: user.uid,
-                userEmail: user.email,
+                user_id: user.id,
                 items: cartItems.map(item => ({
-                    productId: item.id,
-                    name: item.name,
+                    id: item.id,
                     price: item.price,
-                    quantity: item.quantity,
-                    imageUrl: item.imageUrl || ''
+                    quantity: item.quantity
                 })),
-                totalAmount: getTotal(),
-                shippingAddress: address,
-                paymentMethod: paymentMethod,
-                status: 'pending',
-                createdAt: serverTimestamp(),
-                updatedAt: serverTimestamp()
+                total_amount: getTotal() + 20,
+                payment_method: paymentMethod,
+                address: address
             };
 
-            await addDoc(collection(db, 'orders'), orderData);
-            clearCart();
-            Alert.alert(
-                'Order Placed!',
-                `Your order has been placed successfully via ${paymentMethod}.`,
-                [{ text: 'OK', onPress: () => navigation.navigate('HomeTab') }]
-            );
+            const response = await fetch(`${API_BASE_URL}/orders.php`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(orderData)
+            });
+
+            const result = await response.json();
+
+            if (result.order_id) {
+                clearCart();
+                Alert.alert(
+                    'Order Placed!',
+                    `Your order has been placed successfully. Order ID: ${result.order_id}`,
+                    [{ text: 'OK', onPress: () => navigation.navigate('HomeTab') }]
+                );
+            } else {
+                throw new Error(result.error || 'Failed to place order');
+            }
         } catch (error) {
             console.error('Error placing order:', error);
-            Alert.alert('Error', 'Failed to place order. Please try again.');
+            Alert.alert('Error', error.message || 'Failed to place order. Please try again.');
         } finally {
             setLoading(false);
         }

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { productService } from '../services/productService';
+import { productService, getImageUrl } from '../services/productService';
 import type { Product } from '../services/productService';
 import { Link } from 'react-router-dom';
 
@@ -7,7 +7,7 @@ const Products: React.FC = () => {
     const [products, setProducts] = useState<Product[]>([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
-    const [selectedSection, setSelectedSection] = useState('all');
+    const [selectedCategory, setSelectedCategory] = useState('all');
     const [stockFilter, setStockFilter] = useState('all');
     const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
@@ -61,15 +61,15 @@ const Products: React.FC = () => {
         }
     };
 
-    const sections = ['all', ...new Set(products.map(p => p.category))];
+    const categories = ['all', ...new Set(products.map(p => p.category_name || p.category_id))];
 
     const filteredProducts = products.filter(product => {
         const matchesSearch = product.name.toLowerCase().includes(searchTerm.toLowerCase());
-        const matchesSection = selectedSection === 'all' || product.category === selectedSection;
+        const matchesCategory = selectedCategory === 'all' || (product.category_name === selectedCategory || product.category_id === selectedCategory);
         const matchesStock = stockFilter === 'all' ||
             (stockFilter === 'low' && product.stock > 0 && product.stock <= 5) ||
             (stockFilter === 'out' && product.stock === 0);
-        return matchesSearch && matchesSection && matchesStock;
+        return matchesSearch && matchesCategory && matchesStock;
     });
 
     const getStockBadge = (stock: number) => {
@@ -113,11 +113,11 @@ const Products: React.FC = () => {
                 />
                 <select
                     className="border p-2 rounded w-full"
-                    value={selectedSection}
-                    onChange={(e) => setSelectedSection(e.target.value)}
+                    value={selectedCategory}
+                    onChange={(e) => setSelectedCategory(e.target.value)}
                 >
-                    {sections.map(sec => (
-                        <option key={sec} value={sec}>{sec === 'all' ? 'All Sections' : sec}</option>
+                    {categories.map(cat => (
+                        <option key={cat} value={cat}>{cat === 'all' ? 'All Categories' : cat}</option>
                     ))}
                 </select>
                 <select
@@ -145,7 +145,7 @@ const Products: React.FC = () => {
                             </th>
                             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
                             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Price</th>
-                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden md:table-cell">Section</th>
+                            <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden md:table-cell">Category</th>
                             <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Stock</th>
                             <th className="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                         </tr>
@@ -168,14 +168,14 @@ const Products: React.FC = () => {
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap">
                                         <div className="flex items-center">
-                                            {product.imageUrl && (
-                                                <img src={product.imageUrl} alt="" className="h-10 w-10 rounded-full mr-3 object-cover border" />
+                                            {product.image_url && (
+                                                <img src={getImageUrl(product.image_url)} alt="" className="h-10 w-10 rounded-full mr-3 object-cover border" />
                                             )}
                                             <div className="text-sm font-medium text-gray-900">{product.name}</div>
                                         </div>
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 font-semibold">K{product.price}</td>
-                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 hidden md:table-cell">{product.category}</td>
+                                    <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 hidden md:table-cell">{product.category_name || 'No Category'}</td>
                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
                                         {getStockBadge(product.stock)}
                                     </td>

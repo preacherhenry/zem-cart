@@ -1,33 +1,35 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { productService } from '../services/productService';
-import { categoryService, type Section } from '../services/categoryService';
+import { productService, getImageUrl } from '../services/productService';
+import { categoryService, type Category } from '../services/categoryService';
+import { uploadService } from '../services/uploadService';
 import type { Product } from '../services/productService';
 
 const AddProduct: React.FC = () => {
     const navigate = useNavigate();
     const [loading, setLoading] = useState(false);
-    const [sections, setSections] = useState<Section[]>([]);
+    const [categories, setCategories] = useState<Category[]>([]);
     const [formData, setFormData] = useState<Omit<Product, 'id'>>({
         name: '',
         price: 0,
         description: '',
-        category: '',
-        imageUrl: '',
+        category_id: '',
+        image_url: '',
         stock: 0,
         featured: false
     });
+    const [uploading, setUploading] = useState(false);
 
     useEffect(() => {
-        const fetchSections = async () => {
+        const fetchCategories = async () => {
             try {
                 const data = await categoryService.getActive();
-                setSections(data);
+                setCategories(data);
             } catch (error) {
-                console.error("Error fetching sections:", error);
+                console.error("Error fetching categories:", error);
             }
         };
-        fetchSections();
+        fetchCategories();
     }, []);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -49,8 +51,8 @@ const AddProduct: React.FC = () => {
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
-        if (!formData.category) {
-            alert('Please select a section');
+        if (!formData.category_id) {
+            alert('Please select a category');
             return;
         }
 
@@ -112,31 +114,57 @@ const AddProduct: React.FC = () => {
                 </div>
 
                 <div>
-                    <label className="block text-sm font-medium text-gray-700">Section <span className="text-red-500">*</span></label>
+                    <label className="block text-sm font-medium text-gray-700">Category <span className="text-red-500">*</span></label>
                     <select
-                        name="category"
+                        name="category_id"
                         required
                         className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
-                        value={formData.category}
+                        value={formData.category_id}
                         onChange={handleChange}
                     >
-                        <option value="">Select a section</option>
-                        {sections.map(sec => (
-                            <option key={sec.id} value={sec.name}>{sec.name}</option>
+                        <option value="">Select a category</option>
+                        {categories.map(cat => (
+                            <option key={cat.id} value={cat.id!}>{cat.name}</option>
                         ))}
                     </select>
                 </div>
 
                 <div>
-                    <label className="block text-sm font-medium text-gray-700">Image URL</label>
+                    <label className="block text-sm font-medium text-gray-700">Product Image</label>
                     <input
-                        type="url"
-                        name="imageUrl"
-                        className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"
-                        value={formData.imageUrl}
-                        onChange={handleChange}
-                        placeholder="https://example.com/image.jpg"
+                        type="file"
+                        accept="image/*"
+                        className="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-3 focus:ring-indigo-500 focus:border-indigo-500 transition"
+                        onChange={async (e) => {
+                            const file = e.target.files?.[0];
+                            if (!file) return;
+                            setUploading(true);
+                            try {
+                                const url = await uploadService.uploadImage(file);
+                                setFormData(prev => ({ ...prev, image_url: url }));
+                            } catch (error) {
+                                alert("Upload failed: " + (error instanceof Error ? error.message : "Unknown error"));
+                            } finally {
+                                setUploading(false);
+                            }
+                        }}
+                        disabled={uploading}
                     />
+                    {uploading && <p className="text-xs text-indigo-600 mt-1">Uploading image...</p>}
+                    {formData.image_url && (
+                        <div className="mt-2 relative inline-block">
+                            <img src={getImageUrl(formData.image_url)} alt="Preview" className="h-20 w-20 object-cover rounded border shadow-sm" />
+                            <button
+                                type="button"
+                                onClick={() => setFormData(prev => ({ ...prev, image_url: '' }))}
+                                className="absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 shadow hover:bg-red-600 transition"
+                            >
+                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+                    )}
                 </div>
 
                 <div>

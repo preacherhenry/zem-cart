@@ -1,45 +1,69 @@
-import { db } from '../firebase';
-import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, getDoc } from 'firebase/firestore';
-
-const PRODUCT_COLLECTION = 'products';
+import { API_BASE_URL } from '../config';
 
 export interface Product {
     id?: string;
     name: string;
     price: number;
     description: string;
-    category: string;
-    imageUrl: string;
+    category_id: string;
+    category_name?: string;
+    image_url: string;
     stock: number;
     featured: boolean;
 }
 
+export const getImageUrl = (url: string) => {
+    if (!url) return 'https://via.placeholder.com/150';
+    if (url.startsWith('http')) {
+        const uploadsIndex = url.indexOf('uploads/');
+        if (uploadsIndex !== -1) {
+            return `${API_BASE_URL}/${url.substring(uploadsIndex)}`;
+        }
+        return url;
+    }
+    return `${API_BASE_URL}/${url}`;
+};
+
 export const productService = {
     getAll: async () => {
-        const snapshot = await getDocs(collection(db, PRODUCT_COLLECTION));
-        return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Product));
+        const response = await fetch(`${API_BASE_URL}/products.php`);
+        return await response.json();
     },
 
     getById: async (id: string): Promise<Product | null> => {
-        const docRef = doc(db, PRODUCT_COLLECTION, id);
-        const docSnap = await getDoc(docRef);
-        if (docSnap.exists()) {
-            return { id: docSnap.id, ...docSnap.data() } as Product;
-        }
-        return null;
+        const response = await fetch(`${API_BASE_URL}/products.php?id=${id}`);
+        const data = await response.json();
+        return data || null;
     },
 
     create: async (product: Product) => {
-        return await addDoc(collection(db, PRODUCT_COLLECTION), product);
+        const response = await fetch(`${API_BASE_URL}/products.php`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(product)
+        });
+        return await response.json();
     },
 
     update: async (id: string, product: Partial<Product>) => {
-        const docRef = doc(db, PRODUCT_COLLECTION, id);
-        return await updateDoc(docRef, product);
+        // We'll need to update products.php to handle PUT/PATCH
+        const response = await fetch(`${API_BASE_URL}/products.php?id=${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(product)
+        });
+        return await response.json();
     },
 
     delete: async (id: string) => {
-        const docRef = doc(db, PRODUCT_COLLECTION, id);
-        return await deleteDoc(docRef);
+        const response = await fetch(`${API_BASE_URL}/products.php?id=${id}`, {
+            method: 'DELETE'
+        });
+        return await response.json();
+    },
+
+    getStats: async (): Promise<any[]> => {
+        const response = await fetch(`${API_BASE_URL}/products.php?action=stats`);
+        return await response.json();
     }
 };

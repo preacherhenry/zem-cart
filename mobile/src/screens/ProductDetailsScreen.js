@@ -18,7 +18,7 @@ const ProductDetailsScreen = ({ route, navigation }) => {
         <View style={styles.container}>
             <ScrollView>
                 <Image
-                    source={{ uri: product.imageUrl || 'https://via.placeholder.com/150' }}
+                    source={{ uri: product.image_url || 'https://via.placeholder.com/150' }}
                     style={styles.image}
                 />
                 <View style={styles.content}>

@@ -33,6 +33,27 @@ const Orders: React.FC = () => {
         return colors[status];
     };
 
+    const exportToCSV = () => {
+        const headers = ['Order ID', 'Customer Email', 'Total (K)', 'Status', 'Date'];
+        const rows = filteredOrders.map(order => [
+            order.id,
+            order.user_email,
+            parseFloat(order.total_amount as any).toFixed(2),
+            order.status,
+            new Date(order.created_at).toLocaleDateString()
+        ]);
+        const csvContent = [headers, ...rows]
+            .map(row => row.map(cell => `"${String(cell).replace(/"/g, '""')}"`).join(','))
+            .join('\n');
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = `orders_${filterStatus}_${new Date().toISOString().slice(0, 10)}.csv`;
+        link.click();
+        URL.revokeObjectURL(url);
+    };
+
     const filteredOrders = filterStatus === 'all'
         ? orders
         : orders.filter(order => order.status === filterStatus);
@@ -43,18 +64,29 @@ const Orders: React.FC = () => {
         <div>
             <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6">
                 <h2 className="text-2xl font-bold">Orders</h2>
-                <select
-                    value={filterStatus}
-                    onChange={(e) => setFilterStatus(e.target.value as OrderStatus | 'all')}
-                    className="border border-gray-300 rounded px-4 py-2 w-full sm:w-auto"
-                >
-                    <option value="all">All Orders</option>
-                    <option value="pending">Pending</option>
-                    <option value="processing">Processing</option>
-                    <option value="shipped">Shipped</option>
-                    <option value="delivered">Delivered</option>
-                    <option value="cancelled">Cancelled</option>
-                </select>
+                <div className="flex flex-wrap gap-2 items-center">
+                    <select
+                        value={filterStatus}
+                        onChange={(e) => setFilterStatus(e.target.value as OrderStatus | 'all')}
+                        className="border border-gray-300 rounded px-4 py-2"
+                    >
+                        <option value="all">All Orders</option>
+                        <option value="pending">Pending</option>
+                        <option value="processing">Processing</option>
+                        <option value="shipped">Shipped</option>
+                        <option value="delivered">Delivered</option>
+                        <option value="cancelled">Cancelled</option>
+                    </select>
+                    <button
+                        onClick={exportToCSV}
+                        className="flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded font-bold text-sm transition"
+                    >
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                        </svg>
+                        Export CSV
+                    </button>
+                </div>
             </div>
 
             <div className="bg-white shadow rounded overflow-hidden">
@@ -83,10 +115,10 @@ const Orders: React.FC = () => {
                                         #{order.id?.slice(0, 8)}
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 hidden md:table-cell">
-                                        {order.userEmail}
+                                        {order.user_email}
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                                        K{order.totalAmount.toFixed(2)}
+                                        K{order.total_amount.toFixed(2)}
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap">
                                         <span className={`px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${getStatusColor(order.status)}`}>
@@ -94,7 +126,7 @@ const Orders: React.FC = () => {
                                         </span>
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500 hidden sm:table-cell">
-                                        {order.createdAt?.toDate?.()?.toLocaleDateString() || 'N/A'}
+                                        {new Date(order.created_at).toLocaleDateString()}
                                     </td>
                                     <td className="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                                         <Link

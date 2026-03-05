@@ -1,10 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, FlatList, TouchableOpacity, ActivityIndicator } from 'react-native';
-import { collection, query, where, getDocs, orderBy } from 'firebase/firestore';
-import { db } from '../../firebaseConfig';
 import { useAuth } from '../context/AuthContext';
 import { COLORS, SIZES } from '../constants/theme';
-import { Ionicons } from '@expo/vector-icons';
+import { API_BASE_URL } from '../constants/config';
 
 const OrderHistoryScreen = ({ navigation }) => {
     const { user } = useAuth();
@@ -17,18 +15,18 @@ const OrderHistoryScreen = ({ navigation }) => {
 
     const fetchOrders = async () => {
         try {
-            const q = query(
-                collection(db, 'orders'),
-                where('userId', '==', user.uid),
-                orderBy('createdAt', 'desc')
-            );
-            const querySnapshot = await getDocs(q);
-            const ordersData = querySnapshot.docs.map(doc => ({
-                id: doc.id,
-                ...doc.data(),
-                createdAt: doc.data().createdAt?.toDate().toLocaleDateString() // Handle timestamp
-            }));
-            setOrders(ordersData);
+            const response = await fetch(`${API_BASE_URL}/orders.php?user_id=${user.id}`);
+            const data = await response.json();
+            if (Array.isArray(data)) {
+                const formattedData = data.map(order => ({
+                    ...order,
+                    totalAmount: parseFloat(order.total_amount),
+                    createdAt: new Date(order.created_at).toLocaleDateString()
+                }));
+                setOrders(formattedData);
+            } else {
+                setOrders([]);
+            }
         } catch (error) {
             console.error("Error fetching orders: ", error);
         } finally {
@@ -42,14 +40,14 @@ const OrderHistoryScreen = ({ navigation }) => {
             onPress={() => navigation.navigate('OrderDetails', { order: item })}
         >
             <View style={styles.header}>
-                <Text style={styles.orderId}>Order #{item.id.slice(0, 8)}</Text>
+                <Text style={styles.orderId}>Order #{String(item.id).slice(0, 8)}</Text>
                 <Text style={styles.date}>{item.createdAt}</Text>
             </View>
             <View style={styles.row}>
                 <Text style={styles.status}>{item.status.toUpperCase()}</Text>
                 <Text style={styles.total}>K{item.totalAmount.toFixed(2)}</Text>
             </View>
-            <Text style={styles.itemsCount}>{item.items.length} Items</Text>
+            <Text style={styles.itemsCount}>{item.item_count || 0} Items</Text>
         </TouchableOpacity>
     );
 

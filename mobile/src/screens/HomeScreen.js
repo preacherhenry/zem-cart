@@ -1,16 +1,28 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, FlatList, Image, TouchableOpacity, ActivityIndicator, TextInput, Alert } from 'react-native';
-import { collection, getDocs, query, where } from 'firebase/firestore';
-import { db } from '../../firebaseConfig';
+import { API_BASE_URL } from '../constants/config';
 import { COLORS, SIZES } from '../constants/theme';
 
 const HomeScreen = ({ navigation }) => {
     const [searchQuery, setSearchQuery] = useState('');
-    const [selectedSection, setSelectedSection] = useState('All');
+    const [selectedCategory, setSelectedCategory] = useState('All');
     const [products, setProducts] = useState([]);
     const [filteredProducts, setFilteredProducts] = useState([]);
-    const [sections, setSections] = useState(['All']);
+    const [categories, setCategories] = useState([]);
     const [loading, setLoading] = useState(true);
+
+    const fetchWithTimeout = async (url, timeout = 10000) => {
+        const controller = new AbortController();
+        const id = setTimeout(() => controller.abort(), timeout);
+        try {
+            const response = await fetch(url, { signal: controller.signal });
+            clearTimeout(id);
+            return response;
+        } catch (error) {
+            clearTimeout(id);
+            throw error;
+        }
+    };
 
     useEffect(() => {
         loadData();
@@ -18,54 +30,42 @@ const HomeScreen = ({ navigation }) => {
 
     useEffect(() => {
         filterProducts();
-    }, [searchQuery, selectedSection, products]);
+    }, [searchQuery, selectedCategory, products]);
 
     const loadData = async () => {
         setLoading(true);
         try {
-            await Promise.all([
-                fetchProducts(),
-                fetchSections()
+            console.log("Fetching from:", `${API_BASE_URL}/products.php`);
+            const [productsRes, categoriesRes] = await Promise.all([
+                fetchWithTimeout(`${API_BASE_URL}/products.php`),
+                fetchWithTimeout(`${API_BASE_URL}/categories.php`)
             ]);
+
+            if (!productsRes.ok || !categoriesRes.ok) {
+                throw new Error(`Server responded with status ${productsRes.status} or ${categoriesRes.status}`);
+            }
+
+            const productsData = await productsRes.json();
+            const categoriesData = await categoriesRes.json();
+
+            setProducts(Array.isArray(productsData) ? productsData : []);
+            setFilteredProducts(Array.isArray(productsData) ? productsData : []);
+            setCategories(Array.isArray(categoriesData) ? categoriesData.map(s => s.name) : []);
         } catch (error) {
             console.error("Error loading home data: ", error);
-            Alert.alert("Error", "Failed to load products or sections. Please check your connection.");
+            const msg = error.name === 'AbortError' ? 'Server timed out. Check your IP and connection.' : error.message;
+            Alert.alert("Connection Error", msg);
+            Alert.alert("Error", "Failed to load products or categories. Please check your connection.");
         } finally {
             setLoading(false);
-        }
-    };
-
-    const fetchSections = async () => {
-        try {
-            const q = query(collection(db, 'categories'), where('status', '==', 'active'));
-            const querySnapshot = await getDocs(q);
-            const sectionsData = querySnapshot.docs.map(doc => doc.data().name);
-            setSections(['All', ...sectionsData]);
-        } catch (error) {
-            console.error("Error fetching sections: ", error);
-        }
-    };
-
-    const fetchProducts = async () => {
-        try {
-            const querySnapshot = await getDocs(collection(db, 'products'));
-            const productsData = querySnapshot.docs.map(doc => ({
-                id: doc.id,
-                ...doc.data()
-            }));
-            setProducts(productsData);
-            setFilteredProducts(productsData);
-        } catch (error) {
-            console.error("Error fetching products: ", error);
-            throw error;
         }
     };
 
     const filterProducts = () => {
         let result = products;
 
-        if (selectedSection !== 'All') {
-            result = result.filter(product => product.category === selectedSection);
+        if (selectedCategory !== 'All') {
+            result = result.filter(product => product.category_name === selectedCategory);
         }
 
         if (searchQuery) {
@@ -90,21 +90,21 @@ const HomeScreen = ({ navigation }) => {
             </View>
             <FlatList
                 horizontal
-                data={sections}
+                data={categories}
                 showsHorizontalScrollIndicator={false}
-                keyExtractor={item => item}
+                keyExtractor={(item, index) => `category-${index}-${item}`}
                 contentContainerStyle={styles.categoryList}
                 renderItem={({ item }) => (
                     <TouchableOpacity
                         style={[
                             styles.categoryChip,
-                            selectedSection === item && styles.selectedCategoryChip
+                            selectedCategory === item && styles.selectedCategoryChip
                         ]}
-                        onPress={() => setSelectedSection(item)}
+                        onPress={() => setSelectedCategory(selectedCategory === item ? 'All' : item)}
                     >
                         <Text style={[
                             styles.categoryText,
-                            selectedSection === item && styles.selectedCategoryText
+                            selectedCategory === item && styles.selectedCategoryText
                         ]}>{item}</Text>
                     </TouchableOpacity>
                 )}
@@ -118,7 +118,7 @@ const HomeScreen = ({ navigation }) => {
             onPress={() => navigation.navigate('ProductDetails', { product: item })}
         >
             <Image
-                source={{ uri: item.imageUrl || 'https://via.placeholder.com/150' }}
+                source={{ uri: item.image_url || 'https://via.placeholder.com/150' }}
                 style={styles.image}
             />
             <View style={styles.details}>
@@ -142,7 +142,7 @@ const HomeScreen = ({ navigation }) => {
                 data={filteredProducts}
                 renderItem={renderProductItem}
                 keyExtractor={item => item.id}
-                numColumns={2}
+                numColumns={4}
                 ListHeaderComponent={renderHeader}
                 contentContainerStyle={styles.list}
             />
@@ -218,21 +218,21 @@ const styles = StyleSheet.create({
     },
     image: {
         width: '100%',
-        height: 150,
+        height: 80,
         resizeMode: 'cover',
     },
     details: {
-        padding: SIZES.small,
+        padding: 4,
     },
     name: {
-        fontSize: SIZES.medium,
+        fontSize: 10,
         fontWeight: 'bold',
         color: COLORS.black,
     },
     price: {
-        fontSize: SIZES.medium,
+        fontSize: 10,
         color: COLORS.secondary,
-        marginTop: SIZES.base,
+        marginTop: 1,
     },
 });
 

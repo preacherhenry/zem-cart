@@ -1,22 +1,29 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
-import { signInWithEmailAndPassword } from 'firebase/auth';
-import { auth } from '../../firebaseConfig';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, ActivityIndicator } from 'react-native';
+import { useAuth } from '../context/AuthContext';
 import { COLORS, SIZES } from '../constants/theme';
 
 const LoginScreen = ({ navigation }) => {
+    const { login } = useAuth();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [loading, setLoading] = useState(false);
 
     const handleLogin = async () => {
         if (!email || !password) {
             Alert.alert('Error', 'Please enter email and password');
             return;
         }
+        setLoading(true);
         try {
-            await signInWithEmailAndPassword(auth, email, password);
+            const result = await login(email, password);
+            if (!result.success) {
+                Alert.alert('Login Failed', result.error);
+            }
         } catch (error) {
-            Alert.alert('Login Failed', error.message);
+            Alert.alert('Login Failed', 'Network error. Please try again.');
+        } finally {
+            setLoading(false);
         }
     };
 
@@ -41,8 +48,8 @@ const LoginScreen = ({ navigation }) => {
                 secureTextEntry
             />
 
-            <TouchableOpacity style={styles.button} onPress={handleLogin}>
-                <Text style={styles.buttonText}>Login</Text>
+            <TouchableOpacity style={styles.button} onPress={handleLogin} disabled={loading}>
+                {loading ? <ActivityIndicator color={COLORS.white} /> : <Text style={styles.buttonText}>Login</Text>}
             </TouchableOpacity>
 
             <TouchableOpacity onPress={() => navigation.navigate('Register')}>

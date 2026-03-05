@@ -1,16 +1,14 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { signOut } from 'firebase/auth';
-import { auth } from '../../firebaseConfig';
 import { useAuth } from '../context/AuthContext';
 import { COLORS, SIZES } from '../constants/theme';
 
 const ProfileScreen = ({ navigation }) => {
-    const { user } = useAuth();
+    const { user, logout } = useAuth();
 
     const handleLogout = async () => {
         try {
-            await signOut(auth);
+            await logout();
         } catch (error) {
             console.error(error);
         }

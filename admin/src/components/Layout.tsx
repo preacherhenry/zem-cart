@@ -1,8 +1,16 @@
 import React, { useState } from 'react';
-import { Link, Outlet } from 'react-router-dom';
+import { Link, Outlet, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 
 const Layout: React.FC = () => {
     const [sidebarOpen, setSidebarOpen] = useState(false);
+    const { user, logout } = useAuth();
+    const navigate = useNavigate();
+
+    const handleLogout = () => {
+        logout();
+        navigate('/login', { replace: true });
+    };
 
     return (
         <div className="flex h-screen bg-gray-100">
@@ -36,6 +44,9 @@ const Layout: React.FC = () => {
             `}>
                 <div className="p-4 border-b">
                     <h1 className="text-xl font-bold text-indigo-600">Zed Cart Admin</h1>
+                    {user && (
+                        <p className="text-xs text-gray-400 mt-1 truncate">{user.display_name || user.email}</p>
+                    )}
                 </div>
                 <nav className="p-4">
                     <ul className="space-y-2">
@@ -59,11 +70,11 @@ const Layout: React.FC = () => {
                         </li>
                         <li>
                             <Link
-                                to="/sections"
+                                to="/categories"
                                 className="block p-2 rounded hover:bg-indigo-50 text-gray-700"
                                 onClick={() => setSidebarOpen(false)}
                             >
-                                Sections
+                                Categories
                             </Link>
                         </li>
                         <li>
@@ -75,8 +86,28 @@ const Layout: React.FC = () => {
                                 Orders
                             </Link>
                         </li>
+                        <li>
+                            <Link
+                                to="/customers"
+                                className="block p-2 rounded hover:bg-indigo-50 text-gray-700"
+                                onClick={() => setSidebarOpen(false)}
+                            >
+                                Customers
+                            </Link>
+                        </li>
                     </ul>
                 </nav>
+                <div className="p-4 border-t mt-auto">
+                    <button
+                        onClick={handleLogout}
+                        className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-red-600 hover:bg-red-50 font-bold transition"
+                    >
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                        </svg>
+                        Logout
+                    </button>
+                </div>
             </aside>
 
             {/* Main Content */}

@@ -39,3 +39,9 @@ GoogleService-Info.plist
 
 # OS Generated
 Thumbs.db
+
+# Backend secrets
+backend/.env
+backend/serviceAccountKey.json
+php-backend/uploads/*
+!php-backend/uploads/.gitkeep

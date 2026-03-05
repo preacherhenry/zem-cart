@@ -1,13 +1,15 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert } from 'react-native';
-import { createUserWithEmailAndPassword } from 'firebase/auth';
-import { auth } from '../../firebaseConfig';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet, Alert, ActivityIndicator } from 'react-native';
+import { useAuth } from '../context/AuthContext';
 import { COLORS, SIZES } from '../constants/theme';
 
 const RegisterScreen = ({ navigation }) => {
+    const { register } = useAuth();
     const [email, setEmail] = useState('');
+    const [displayName, setDisplayName] = useState('');
     const [password, setPassword] = useState('');
     const [confirmPassword, setConfirmPassword] = useState('');
+    const [loading, setLoading] = useState(false);
 
     const handleRegister = async () => {
         if (!email || !password || !confirmPassword) {
@@ -18,17 +20,33 @@ const RegisterScreen = ({ navigation }) => {
             Alert.alert('Error', 'Passwords do not match');
             return;
         }
+        setLoading(true);
         try {
-            await createUserWithEmailAndPassword(auth, email, password);
-            // Navigate or let AuthContext handle state change
+            const result = await register({ email, password, display_name: displayName });
+            if (result.success) {
+                Alert.alert('Success', 'Account created! Please login.', [
+                    { text: 'OK', onPress: () => navigation.navigate('Login') }
+                ]);
+            } else {
+                Alert.alert('Registration Failed', result.error);
+            }
         } catch (error) {
-            Alert.alert('Registration Failed', error.message);
+            Alert.alert('Registration Failed', 'Network error. Please try again.');
+        } finally {
+            setLoading(false);
         }
     };
 
     return (
         <View style={styles.container}>
             <Text style={styles.title}>Create Account</Text>
+
+            <TextInput
+                style={styles.input}
+                placeholder="Full Name"
+                value={displayName}
+                onChangeText={setDisplayName}
+            />
 
             <TextInput
                 style={styles.input}
@@ -55,8 +73,8 @@ const RegisterScreen = ({ navigation }) => {
                 secureTextEntry
             />
 
-            <TouchableOpacity style={styles.button} onPress={handleRegister}>
-                <Text style={styles.buttonText}>Register</Text>
+            <TouchableOpacity style={styles.button} onPress={handleRegister} disabled={loading}>
+                {loading ? <ActivityIndicator color={COLORS.white} /> : <Text style={styles.buttonText}>Register</Text>}
             </TouchableOpacity>
 
             <TouchableOpacity onPress={() => navigation.navigate('Login')}>
