@@ -2,10 +2,17 @@ const Product = require('../models/product.model');
 
 exports.getAllProducts = async (req, res) => {
     try {
+        console.log('Fetching all products from Firestore...');
         const products = await Product.findAll();
+        console.log(`Successfully fetched ${products.length} products`);
         res.json(products);
     } catch (error) {
-        res.status(500).json({ error: error.message });
+        console.error('Error in getAllProducts:', error);
+        res.status(500).json({
+            error: error.message,
+            stack: process.env.NODE_ENV === 'production' ? null : error.stack,
+            context: 'getAllProducts'
+        });
     }
 };
 
