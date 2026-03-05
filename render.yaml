@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: zam-cart-backend
+    name: zed-cart-backend
     env: node
     plan: free
     rootDir: backend
