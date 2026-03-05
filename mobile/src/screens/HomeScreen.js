@@ -35,10 +35,10 @@ const HomeScreen = ({ navigation }) => {
     const loadData = async () => {
         setLoading(true);
         try {
-            console.log("Fetching from:", `${API_BASE_URL}/products.php`);
+            console.log("Fetching from:", `${API_BASE_URL}/products`);
             const [productsRes, categoriesRes] = await Promise.all([
-                fetchWithTimeout(`${API_BASE_URL}/products.php`),
-                fetchWithTimeout(`${API_BASE_URL}/categories.php`)
+                fetchWithTimeout(`${API_BASE_URL}/products`),
+                fetchWithTimeout(`${API_BASE_URL}/categories`)
             ]);
 
             if (!productsRes.ok || !categoriesRes.ok) {

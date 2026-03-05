@@ -14,30 +14,25 @@ export interface Product {
 
 export const getImageUrl = (url: string) => {
     if (!url) return 'https://via.placeholder.com/150';
-    if (url.startsWith('http')) {
-        const uploadsIndex = url.indexOf('uploads/');
-        if (uploadsIndex !== -1) {
-            return `${API_BASE_URL}/${url.substring(uploadsIndex)}`;
-        }
-        return url;
-    }
-    return `${API_BASE_URL}/${url}`;
+    if (url.startsWith('http')) return url;
+    // For local uploads which we'll handle later, but for now just Return as is or placeholder
+    return url;
 };
 
 export const productService = {
     getAll: async () => {
-        const response = await fetch(`${API_BASE_URL}/products.php`);
+        const response = await fetch(`${API_BASE_URL}/products`);
         return await response.json();
     },
 
     getById: async (id: string): Promise<Product | null> => {
-        const response = await fetch(`${API_BASE_URL}/products.php?id=${id}`);
+        const response = await fetch(`${API_BASE_URL}/products/${id}`);
         const data = await response.json();
         return data || null;
     },
 
     create: async (product: Product) => {
-        const response = await fetch(`${API_BASE_URL}/products.php`, {
+        const response = await fetch(`${API_BASE_URL}/products`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(product)
@@ -46,8 +41,7 @@ export const productService = {
     },
 
     update: async (id: string, product: Partial<Product>) => {
-        // We'll need to update products.php to handle PUT/PATCH
-        const response = await fetch(`${API_BASE_URL}/products.php?id=${id}`, {
+        const response = await fetch(`${API_BASE_URL}/products/${id}`, {
             method: 'PUT',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(product)
@@ -56,7 +50,7 @@ export const productService = {
     },
 
     delete: async (id: string) => {
-        const response = await fetch(`${API_BASE_URL}/products.php?id=${id}`, {
+        const response = await fetch(`${API_BASE_URL}/products/${id}`, {
             method: 'DELETE'
         });
         return await response.json();

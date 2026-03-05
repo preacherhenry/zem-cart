@@ -5,7 +5,7 @@ export const uploadService = {
         const formData = new FormData();
         formData.append('image', file);
 
-        const response = await fetch(`${API_BASE_URL}/upload.php`, {
+        const response = await fetch(`${API_BASE_URL}/upload`, {
             method: 'POST',
             body: formData
         });
