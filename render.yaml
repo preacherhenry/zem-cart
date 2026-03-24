@@ -15,7 +15,7 @@ services:
         sync: false
       - key: FIREBASE_STORAGE_BUCKET
         value: zed-cart-c05e1.appspot.com
-  - type: static
+  - type: web
     name: zed-cart-admin
     env: static
     rootDir: admin
